@@ -142,18 +142,6 @@ those in once a real tagged release exists (the `sha256` is the hash of
 that release's source tarball), then host it in a
 `<you>/homebrew-binsg` tap repo.
 
-## Publishing to crates.io
-
-Not done automatically here (needs your crates.io account/token), but
-the manifests are ready for it. Publish order matters since `binsg-cli`
-and `binsg-candle` depend on `binsg-core`:
-
-```sh
-cargo publish -p binsg-core
-cargo publish -p binsg-candle
-cargo publish -p binsg-cli   # crate name "binsg" per its Cargo.toml
-```
-
 ## Build notes
 
 First build compiles `candle` and its `gemm` kernels from scratch (a
