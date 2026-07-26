@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "binsg-core",
+    "binsg-candle",
+    "binsg-cli",
+]
+
+# Shared across all workspace members so a version bump or dep pin only
+# has to happen in one place.
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.dev]
+opt-level = 1

@@ -1,0 +1,78 @@
+name: Release
+
+# Triggers on a pushed version tag, e.g.:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Builds the `binsg` CLI for Linux, macOS (both Intel and Apple Silicon),
+# and Windows, and attaches each as a downloadable asset on the GitHub
+# Release for that tag — the "grab a binary, no cargo/rustup required"
+# path mentioned in the README.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin_name: binsg
+            asset_name: binsg-linux-x86_64.tar.gz
+          - name: macos-x86_64
+            os: macos-13 # last Intel-based macOS runner image
+            target: x86_64-apple-darwin
+            bin_name: binsg
+            asset_name: binsg-macos-x86_64.tar.gz
+          - name: macos-aarch64
+            os: macos-latest # Apple Silicon runner
+            target: aarch64-apple-darwin
+            bin_name: binsg
+            asset_name: binsg-macos-aarch64.tar.gz
+          - name: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin_name: binsg.exe
+            asset_name: binsg-windows-x86_64.zip
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo registry and build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build binsg (release)
+        run: cargo build --release -p binsg --target ${{ matrix.target }}
+
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar czf ../../../${{ matrix.asset_name }} ${{ matrix.bin_name }}
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/${{ matrix.target }}/release/${{ matrix.bin_name }} -DestinationPath ${{ matrix.asset_name }}
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.asset_name }}

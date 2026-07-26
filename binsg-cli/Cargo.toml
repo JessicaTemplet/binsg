@@ -1,0 +1,16 @@
+[package]
+name = "binsg"
+version.workspace = true
+edition.workspace = true
+description = "A tiny local semantic grep: binary-quantized embedding search over text files and directories."
+license.workspace = true
+
+[[bin]]
+name = "binsg"
+path = "src/main.rs"
+
+[dependencies]
+binsg-core = { version = "0.1.0", path = "../binsg-core" }
+binsg-candle = { version = "0.1.0", path = "../binsg-candle" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }

@@ -1,0 +1,13 @@
+[package]
+name = "binsg-core"
+version.workspace = true
+edition.workspace = true
+description = "Binary-quantized embedding search: a mmap-backed file format, incremental indexer, and parallel Hamming-distance search, decoupled from any specific embedding backend."
+license.workspace = true
+
+[dependencies]
+memmap2 = "0.9"
+bytemuck = "1"
+rayon = "1"
+anyhow = "1"
+ignore = "0.4"

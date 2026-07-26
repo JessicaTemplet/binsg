@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        # Windows CI is left out here deliberately for now: it's covered
+        # by the release matrix (release.yml) instead, since the C build
+        # step for tokenizers' `onig` feature is the one part of this
+        # workspace genuinely worth watching per-platform, and the
+        # release workflow already exercises it on every tagged build.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry and build output
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build workspace
+        run: cargo build --workspace --verbose
+
+      - name: Run tests (binsg-core only — no model/network needed)
+        run: cargo test -p binsg-core --verbose

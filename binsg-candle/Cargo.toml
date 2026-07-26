@@ -1,0 +1,16 @@
+[package]
+name = "binsg-candle"
+version.workspace = true
+edition.workspace = true
+description = "A local BERT/MiniLM embedding backend for binsg-core, via candle, with zero-setup model download."
+license.workspace = true
+
+[dependencies]
+binsg-core = { version = "0.1.0", path = "../binsg-core" }
+candle-core = "0.7"
+candle-nn = "0.7"
+candle-transformers = "0.7"
+tokenizers = { version = "0.20", default-features = false, features = ["onig"] }
+anyhow = "1"
+serde_json = "1"
+ureq = { version = "2", features = ["native-certs"] }
